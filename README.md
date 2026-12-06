@@ -55,9 +55,9 @@ Important files:
 - `game.toml`: runtime / recompiler / video / controller / widescreen config.
 - `mods/preloaded/`: built-in mod catalog and attribution/permission ledger.
 - `seeds/`: Ghidra-derived function starts and game-specific seed data.
-- `tools/regen.ps1`: regenerates the recompiled C output.
+- `title.toml`: data for the shared generation and build entry.
 - `packaging/release.toml`: title settings for the shared release command.
-- `psxrecomp-v4` Git submodule: the pinned framework revision.
+- `psxrecomp` Git submodule: the pinned framework revision.
 - `ISSUES.md`: game-specific issue log.
 - `DISC.md`: source-disc identity and verification hashes.
 - `WIDESCREEN.md`: design notes for the experimental 16:9 mode.
@@ -240,40 +240,25 @@ Requirements:
 - A C/C++ toolchain (MSYS2 `mingw-w64-x86_64`) and CMake 3.20+.
 - Mega Man X6 (USA, v1.1, SLUS-01395) disc image (`.cue` + `.bin` or `.bin`). Not
   included. Verify it against `DISC.md` before reporting regressions.
-- Optional Sony SCPH1001 BIOS ROM (`SCPH1001.BIN`). Not included.
-- The `psxrecomp` framework available at the sibling path `../psxrecomp` (linked
-  in as the `psxrecomp-v4` junction at the `psxrecomp-v4.pin` SHA), plus a
-  recompiled BIOS in `psxrecomp/generated/` (see the framework README).
+- A recursive clone with the pinned `psxrecomp` and `recomp-ui` submodules.
 
-The recompiler needs the game's PS-X EXE extracted from the disc. A helper is
-included:
+The shared command extracts and generates from the original disc into the build
+tree. The stable compiled OpenBIOS is included; no retail BIOS is needed.
 
 ```sh
-python3 ../psxrecomp/tools/extract_psx_exe.py "mmx6/Mega Man X6 (USA) (v1.1).bin" SLUS_013.95 mmx6/SLUS_013.95
-```
-
-Generate the recompiled C, then build and run:
-
-```sh
-# Regenerate generated/SLUS_013.95_{full,dispatch}.c from the disc/EXE.
-# This also emits the widescreen sites, so a regen is required after changing them.
-#   Windows: pwsh tools/regen.ps1
-#   (or invoke the recompiler directly:
-#    ../psxrecomp/recompiler/build/psxrecomp-game.exe --config game.toml)
-
-cmake -S . -B build -G "Unix Makefiles"
-cmake --build build -j16
-./build/mmx6-runtime.exe
+python psxrecomp/tools/title.py build --project-root . \
+  --disc "mmx6/Mega Man X6 (USA) (v1.1).cue" --jobs 4
+./build/quick/mmx6-runtime.exe --launcher --game game.toml
 ```
 
 SDL3 is the default host backend. To build the explicit SDL2 compatibility
-fallback, add `-DPSX_SDL_BACKEND=SDL2` to the configure command above. CMake
+fallback, add `--cmake-arg=-DPSX_SDL_BACKEND=SDL2` to the build command above. CMake
 prints the selected backend and never silently changes it.
 
 From the title root, build verified Windows and Linux release artifacts with
-`pwsh psxrecomp-v4/tools/package_title_release.ps1 --channel public --platform all --jobs 2`.
+`pwsh psxrecomp/tools/package_title_release.ps1 --channel public --platform all --jobs 4`.
 Use `--platform windows` or `--platform linux` for one platform; Windows invokes
-WSL for Linux builds. Native Linux uses `psxrecomp-v4/tools/package_title_release.sh`
+WSL for Linux builds. Native Linux uses `psxrecomp/tools/package_title_release.sh`
 with the same arguments. Use `--channel playtest` for a playtest package.
 The channel is required. Recording starts enabled in both channels, and the
 player's saved choice takes precedence. The shared command owns regeneration,
