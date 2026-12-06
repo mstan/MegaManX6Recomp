@@ -20,7 +20,7 @@ profile = "aot/overlays.json"
 cps = true
 
 [overlay_toolchain]
-ship = true
+ship = false
 
 [diagnostics]
 game_id = "SLUS-01395"

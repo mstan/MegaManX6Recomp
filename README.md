@@ -246,7 +246,7 @@ The shared command extracts and generates from the original disc into the build
 tree. The stable compiled OpenBIOS is included; no retail BIOS is needed.
 
 ```sh
-python psxrecomp/tools/title.py build --project-root . \
+python psxrecomp/tools/title.py build --project-root . --bios ORIGINAL_SCPH1001.BIN \
   --disc "mmx6/Mega Man X6 (USA) (v1.1).cue" --jobs 4
 ./build/quick/mmx6-runtime.exe --launcher --game game.toml
 ```
