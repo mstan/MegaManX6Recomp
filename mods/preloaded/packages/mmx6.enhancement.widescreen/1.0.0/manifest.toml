@@ -1,7 +1,7 @@
 format_version = 5
 id = "mmx6.enhancement.widescreen"
 version = "1.0.0"
-name = "Mega Man X6 Widescreen"
+name = "Widescreen"
 author = "mstan"
 description = "An adaptive field of view with expanded terrain, anchored HUD and room-edge framing. Adaptive follows the current window without an aspect limit."
 resolver = "declarative"
@@ -34,7 +34,7 @@ default = "adaptive"
 
 [[option.choice]]
 value = "adaptive"
-label = "Adaptive"
+label = "Fit to screen"
 
 [[option.choice]]
 value = "16:9"

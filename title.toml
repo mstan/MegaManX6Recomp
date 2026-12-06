@@ -1,0 +1,22 @@
+[title]
+executable = "mmx6-runtime"
+window_title = "Mega Man X6"
+cover = "recomp/launcher/boxart.tga"
+icon = "assets/psxrecomp.ico"
+launcher_art = "launcher_art"
+diagnostics_id = "mmx6.diagnostics"
+widescreen_mod = "mmx6.enhancement.widescreen"
+advanced_mod_prefix = "mmx6.tweaks."
+advanced_mod_label = "Show X6 Tweaks"
+
+[build]
+netplay = true
+session_resources = true
+build_manifest = true
+hook_sources = ["src/mmx6_build_manifest.c"]
+hook_globs = ["src/mods/*.c", "src/mods/*.cpp"]
+builtin_mods = ["psx.enhancement.8mb-ram", "psx.presentation.bezel"]
+native_idle_wait_sites = ["0x80060B04", "0x80060B4C"]
+definitions = ["MMX6_GENERIC_DIAGNOSTICS=1", "MMX6_ENABLE_CURRENT_HOST_QUALIFICATION=0", "MMX6_ENABLE_LOOPBACK_HOST_LAB=0", "MMX6_ENABLE_PORTABLE_CPU_HOST_LAB=0"]
+[build.source_definitions]
+"src/mods/mmx6_startup_log.cpp" = ['MMX6_STARTUP_BUILD_ID="mmx6-x-zero-delay-v67"']
