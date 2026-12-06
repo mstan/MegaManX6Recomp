@@ -12,6 +12,7 @@ advanced_mod_label = "Show X6 Tweaks"
 [build]
 netplay = true
 session_resources = true
+diagnostics_osd = false
 build_manifest = true
 hook_sources = ["src/mmx6_build_manifest.c"]
 hook_globs = ["src/mods/*.c", "src/mods/*.cpp"]
