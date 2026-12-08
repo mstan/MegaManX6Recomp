@@ -11,10 +11,10 @@ text_size = "0x0007F000"
 stack_base = "0x801FFFF0"
 
 [recompiler]
-bios_config = "psxrecomp-v4/bios/OpenBIOS.toml"
+bios_config = "psxrecomp/bios/OpenBIOS.toml"
 seeds = "seeds/ghidra_funcs.txt"
 # bios_thunks = "seeds/mmx6_bios_thunks.txt"  # optional; add once BIOS thunks are inventoried
-out_dir = "generated"
+out_dir = "build/generated/game"
 strict = true
 # Co-op, widescreen rendering and resident loading hooks.
 mod_function_entry_funcs = ["0x8002012C", "0x80020A08", "0x800232D4", "0x8002619C", "0x80031474", "0x80029598", "0x80029658", "0x80034DCC", "0x8001E9EC", "0x8001E1BC", "0x8003BD24", "0x80030ECC", "0x8002C530", "0x80047E34", "0x800244C0", "0x80024CC0", "0x8004E26C", "0x8004DCB8", "0x8004EECC", "0x8004EC30", "0x80050250", "0x80050C88", "0x80050DFC", "0x8003D308", "0x80051890", "0x80051924", "0x80052F64", "0x80040800", "0x80031DA8", "0x8002C4C4", "0x8002C32C", "0x8002820C", "0x800E9898", "0x800270D0", "0x80026ECC", "0x800239CC", "0x80023ED8", "0x800241D4", "0x80022E44", "0x8002CBFC", "0x8002CCB0", "0x8002CAB4", "0x80029D18", "0x80029E7C", "0x8002CB50", "0x8002CD6C", "0x800F9334", "0x80025FB0", "0x8002927C", "0x80014E60", "0x80014F70", "0x80015230", "0x80066744", "0x80064894", "0x80064CB4", "0x800EB14C", "0x800EC780", "0x80016C48", "0x8005A9D4", "0x80055B14", "0x8001750C", "0x8002C398", "0x8004AE1C", "0x8004B3A0", "0x801EE254", "0x80049100", "0x80049410", "0x80049478", "0x80049A14", "0x8002B3D4", "0x8002BCCC", "0x8002BFD0", "0x800139A0", "0x800139F4", "0x80020C40", "0x80026028", "0x80034CD0", "0x800ECE48"]
@@ -72,7 +72,7 @@ overlay_backend = "auto"
 # injects PSX_OVERLAY_CACHE_DIR / PSX_OVERLAY_CAPTURES (the loader's canonical
 # <exe>/cache and <exe>/overlay_captures.json) so the write can never drift from
 # where the loader reads. This is just the compile RECIPE (compiler + tool paths).
-overlay_autocompile_cmd = "py -3 psxrecomp-v4/tools/compile_overlays.py --game-toml game.toml --recompiler psxrecomp-v4/recompiler/build/psxrecomp-game.exe --runtime-include psxrecomp-v4/runtime/include --cps"
+# The shared build stages the current overlay SDK; the runtime derives the command.
 # tcc fallback: NO explicit cmd — when the backend resolves to tcc the runtime
 # constructs the command from the self-contained toolchain bundled beside the exe
 # (<exe>/overlay_toolchain/: embedded python + tcc + recompiler + script + headers).
@@ -195,8 +195,8 @@ cap_site     = "0x80027278"
 # stage submits its background (regen required).
 init_func    = "0x800269f4"
 
-# ── Audit-specific config (consumed by psxrecomp-v4/tools/*.py and tests) ──
-# Schema mirrors psxrecomp-v4/bios/SCPH1001.toml. Paths are relative to the
+# ── Audit-specific config (consumed by psxrecomp/tools/*.py and tests) ──
+# Schema mirrors psxrecomp/bios/SCPH1001.toml. Paths are relative to the
 # project root.
 
 [audit]
