@@ -13,11 +13,14 @@
 #include <windows.h>
 #endif
 
+/* RecompLauncher passes the game's own data folder; empty otherwise. Under it,
+ * an unpacked AppImage's executable folder is replaced by every update. */
+inline std::filesystem::path mmx6_diagnostic_launcher_data() {
+    const char *data=std::getenv("RECOMPLAUNCHER_DATA");
+    return data && data[0]?std::filesystem::u8path(data):std::filesystem::path{};
+}
+
 inline std::filesystem::path mmx6_diagnostic_application_directory() {
-    /* RecompLauncher passes the game's own data folder. Under it, an unpacked
-     * AppImage's executable folder is replaced by every update. */
-    if(const char *data=std::getenv("RECOMPLAUNCHER_DATA"); data && data[0])
-        return std::filesystem::u8path(data);
 #ifdef _WIN32
     std::array<wchar_t,32768> path{};
     DWORD n=GetModuleFileNameW(nullptr,path.data(),(DWORD)path.size());
