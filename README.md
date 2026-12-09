@@ -1,5 +1,7 @@
 # MegaManX6Recomp
 
+<a href="https://recomplauncher.com/game/megamanx6recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 **Playing co-op?** Start with the [player guide](COOP.md) for local/netplay
 setup, controls, HUD choices, current screenshots and known limits.
 
