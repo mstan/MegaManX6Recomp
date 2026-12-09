@@ -21,7 +21,8 @@
     "env": {
       "MMX6_RECOMP_DATA_DIR": "{data}",
       "PSX_RESIDENT_CACHE": "{data}/cache/seamless",
-      "RECOMP_UI_KEYBOARD_PROFILES_DIR": "{data}/keyboard-profiles"
+      "RECOMP_UI_KEYBOARD_PROFILES_DIR": "{data}/keyboard-profiles",
+      "XDG_CACHE_HOME": "{data}/cache"
     }
   },
   "saves": ["{install}/saves", "{data}/saves"],
