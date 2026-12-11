@@ -29,7 +29,7 @@ replay_helper = false
 
 [payload]
 start_here = "packaging/release/OPTIMIZATION_START_HERE.txt"
-files = ["README.md", "RELEASE_NOTES.md", "LICENSE", "PERMISSIONS.md", {from="packaging/release/input.ini", to="input.ini"}]
+files = ["README.md", "RELEASE_NOTES.md", "LICENSE", "PERMISSIONS.md", "recomplauncher.json", {from="packaging/release/input.ini", to="input.ini"}]
 
 [linux]
 desktop_file = "packaging/linux/io.github.mstan.MegaManX6Recomp.desktop"

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Mega Man X6 Recompiled",
+  "repo": "mstan/MegaManX6Recomp",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Mega Man X6 disc image, USA v1.1 (SLUS-01395): a .chd, or the .cue with its .bin beside it.",
+      "help": "Keep the raw .bin/.cue or a .chd. A 2048-byte .iso drops the movie and music sectors.",
+      "formats": [{ "type": "file", "extensions": ["cue", "bin", "chd"] }],
+      "check": { "ids": ["SLUS-01395"] },
+      "dumps": [
+        { "name": "USA (v1.1)", "size": 599985792, "crc32": "8e6d014d" }
+      ]
+    }
+  ],
+  "start": {
+    "program": ["MegaManX6Recomp.exe", "MegaManX6Recomp-x86_64.AppImage"],
+    "args": ["--disc", "{input:game}"],
+    "env": {
+      "MMX6_RECOMP_DATA_DIR": "{data}",
+      "PSX_RESIDENT_CACHE": "{data}/cache/seamless",
+      "RECOMP_UI_KEYBOARD_PROFILES_DIR": "{data}/keyboard-profiles",
+      "XDG_CACHE_HOME": "{data}/cache"
+    }
+  },
+  "saves": ["{install}/saves", "{data}/saves"],
+  "folders": {
+    "logs": [{ "path": "{data}/diagnostics" }],
+    "mods": [
+      { "path": "{install}/mods", "if": "{install}/MegaManX6Recomp.exe" },
+      { "path": "{data}/mods" }
+    ]
+  },
+  "actions": [
+    { "id": "logs", "label": "Open Logs Folder", "open": "logs" },
+    { "id": "mods", "label": "Open Mods Folder", "open": "mods" }
+  ]
+}
