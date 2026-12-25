@@ -41,7 +41,7 @@ Foreground terrain and actors retain their authored world positions.
   supplemental strips invoke the retail scanner for ordinary enemies in the
   extra view, preserving registers, load pipeline, stack arguments and charged
   hardware timing. A scoped eligibility filter defers unaudited controllers
-  and the intro boss to the original strips. Audited visible exceptions are
+  and every boss encounter to the original strips. Audited visible exceptions are
   resident type8 doors, intro type2 breakable blocks and the intro type8 NPC.
   Doors keep their native contact trigger. The NPC initializes/animates its
   sprite early; only the phase that takes control of X waits for its original
