@@ -3,11 +3,10 @@
 **Playing co-op?** Start with the [player guide](COOP.md) for local/netplay
 setup, controls, HUD choices, current screenshots and known limits.
 
-> **ALPHA: experimental X + Zero two-player co-op.**
-> [Latest published alpha: v1.3.2-alpha](https://github.com/mstan/MegaManX6Recomp/releases/tag/v1.3.2-alpha).
-> Local co-op and basic netplay are playable. Full-campaign play, Internet
-> conditions, and longer sessions still need coverage. [v1.2.0](https://github.com/mstan/MegaManX6Recomp/releases/tag/v1.2.0)
-> remains the stable release.
+> **[Download the latest release](https://github.com/mstan/MegaManX6Recomp/releases/latest).**
+> It includes experimental X + Zero two-player co-op. Local co-op and basic
+> netplay are playable. Full-campaign play, Internet conditions, and longer
+> sessions still need coverage.
 
 > _This recompilation is a **byproduct of developing
 > [psxrecomp](https://github.com/mstan/psxrecomp)** — the games are the proving ground, the framework is the goal.
@@ -64,7 +63,7 @@ Important files:
 
 ## Status
 
-**ALPHA — `v1.3.2-alpha` is the current published co-op prerelease.** X and Zero
+**Two-player co-op is experimental.** X and Zero
 can play together locally or through delay-sync netplay. The co-op mod remains
 **Experimental 0.0.1**. Basic netplay has owner playtest coverage; the campaign
 has not been verified from start to finish.
@@ -134,8 +133,8 @@ gameplay and audio retain normal pacing. Guests follow the host's setting and
 keep their own offline mod selections. The deprecated host-pacing Fast Loading
 and CD Speed options are absent from this game's catalog.
 
-Seamless Loading is available for local and netplay sessions in
-`v1.3.2-alpha`. Both peers must use the same build.
+Seamless Loading is available for local and netplay sessions.
+Both peers must use the same build.
 
 Bundled OpenBIOS is the default. Co-op netplay skips the BIOS shell animation
 while running kernel initialization and disc loading normally. A selected retail

@@ -1,4 +1,4 @@
-# v1.3.13-alpha
+# v1.3.13
 
 - Mods work with any copy of the game whose program and game data are original.
   They used to accept one exact disc image. If a mod cannot be used, a message
