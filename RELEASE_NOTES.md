@@ -1,3 +1,16 @@
+# v1.3.13-alpha
+
+- Mods work with any copy of the game whose program and game data are original.
+  They used to accept one exact disc image. If a mod cannot be used, a message
+  now says why instead of the game closing.
+- In Widescreen, bosses wait until you enter their room.
+- Launcher and engine are up to date.
+
+Memory cards are kept. Save states from older versions do not load. Co-op
+remains experimental; both players need the same build and the same disc image.
+
+---
+
 # v1.3.12-alpha
 
 Widescreen is easier to find from Display settings: Open in Mods selects the
