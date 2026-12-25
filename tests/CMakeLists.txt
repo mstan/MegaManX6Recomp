@@ -52,7 +52,7 @@ set(MMX6_PACKAGE_ENGINE src/mod_packages.cpp src/mod_media.cpp src/iso_reader.cp
     src/disc_path.cpp src/cue_sheet.cpp src/crc32.c src/psx_sha256.c)
 mmx6_test(mmx6_tweaks_hooks_test test_mmx6_tweaks_hooks.cpp
     MODS mmx6_tweaks_hooks_resolver.cpp ENGINE ${MMX6_PACKAGE_ENGINE} LIBS recomp-image-core::core)
-add_test(NAME mmx6_tweaks_hooks_test COMMAND "./$<TARGET_FILE_NAME:mmx6_tweaks_hooks_test>"
+add_test(NAME mmx6_tweaks_hooks_test COMMAND "./$<TARGET_FILE_NAME:mmx6_tweaks_hooks_test>" "${CMAKE_CURRENT_LIST_DIR}/.."
     WORKING_DIRECTORY "$<TARGET_FILE_DIR:mmx6_tweaks_hooks_test>")
 mmx6_test(mmx6_preloaded_mods_test test_preloaded_mods.cpp
     MODS ${MMX6_RESOLVERS} ENGINE ${MMX6_PACKAGE_ENGINE} LIBS recomp-image-core::core)
