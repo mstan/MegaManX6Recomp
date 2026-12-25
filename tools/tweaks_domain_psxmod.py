@@ -687,7 +687,7 @@ def build_domain(
 
 def manifest_text(domain: Domain, patches: list[Patch]) -> str:
     lines = [
-        "format_version = 3",
+        f"format_version = {native.PACKAGE_FORMAT_VERSION}",
         f"id = {toml_quote(domain.package_id)}",
         f"version = {toml_quote(domain.version)}",
         f"name = {toml_quote(domain.name)}",
@@ -708,7 +708,7 @@ def manifest_text(domain: Domain, patches: list[Patch]) -> str:
         "",
         "[[target]]",
         f"game_id = {toml_quote(native.GAME_ID)}",
-        f"disc_sha256 = {toml_quote(STOCK_SHA256)}",
+        *native.target_files(native.PROGRAM, native.OVERLAYS),
     ]
     by_feature = {feature.feature_id: feature for feature in domain.features}
     for feature in domain.features:

@@ -1,4 +1,5 @@
 #include "mod_packages.h"
+#include "../src/mods/mmx6_disc_identity.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -53,7 +54,7 @@ int main(int argc, char** argv) {
     check(id == kPackage && version == "1.0.0", "installed identity");
     check(manager.load_state(&error), "load state: " + error);
 
-    ModResolution disabled = manager.resolve(kGame, {}, kDisc);
+    ModResolution disabled = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(disabled.ok && disabled.writes.empty(), "default-disabled no-op");
 
     const std::vector<std::string> features = {
@@ -66,7 +67,7 @@ int main(int argc, char** argv) {
             manager.set_feature_enabled(kPackage, feature, true, &error),
             "enable " + feature + ": " + error);
 
-    ModResolution forward = manager.resolve(kGame, {}, kDisc);
+    ModResolution forward = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(
         forward.ok,
         "resolve all features: " +
@@ -83,13 +84,13 @@ int main(int argc, char** argv) {
         check(write.expected.size() == write.replacement.size(),
               "fixed replacement owns exactly its guard");
     }
-    check(manager.resolve(kGame, {}, kDisc).fingerprint == forward.fingerprint,
+    check(manager.resolve(kGame, {}, kDisc, false, mmx6::original_files()).fingerprint == forward.fingerprint,
           "resolution fingerprint deterministic");
 
     for (auto it = features.rbegin(); it != features.rend(); ++it)
         check(manager.set_feature_enabled(kPackage, *it, false, &error),
               "disable " + *it + ": " + error);
-    ModResolution reverse_disabled = manager.resolve(kGame, {}, kDisc);
+    ModResolution reverse_disabled = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(reverse_disabled.ok && reverse_disabled.writes.empty(),
           "reverse disable restores no-op");
 

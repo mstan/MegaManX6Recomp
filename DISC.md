@@ -26,3 +26,21 @@ specific community/RE baseline requires it.
 Boot EXE: `SLUS_013.95` — load `0x80010000`, entry `0x80054AD8`, text `0x7F000`.
 Disc image and extracted EXE are local-only (gitignored); recreate from the
 source dump if missing.
+
+## What the mods require
+
+Mods target the original game files they depend on, not the whole image, so
+another dump with different movies, music or error-correction bytes works. A
+package names `SLUS_013.95` and, when it changes or reads them, `ROCK_X6.BIN`
+(stage and menu programs) and `ROCK_X6.DAT` (stage, picture and sound data):
+
+| File | First sector | SHA-256 |
+|---|---|---|
+| `SLUS_013.95` | 210930 | `dd4bea378ac7ad5266d9b44f779097f3bbfe473eac31703566dec5495e6a1046` |
+| `ROCK_X6.BIN` | 211185 | `55b03e4ecc13d6110ff300f80b7000b0f97234e19f1b846aa2b885eece30d80f` |
+| `ROCK_X6.DAT` | 211998 | `03c0c927194a0c8321ae207707abd5fc662bb13aa80c26145ee363cc716c2c9a` |
+
+A disc with a different one of these, such as v1.0, still plays without the
+affected mods, and the refusal names the file. The values live in
+`src/mods/mmx6_disc_identity.h`; `tests/test_disc_identity.cpp` checks every
+bundled manifest against them. Netplay still needs the same image on both sides.

@@ -295,7 +295,7 @@ def _validate_code_targets(
 def manifest_text(patches: tuple[FixedPatch, ...]) -> str:
     del patches
     lines = [
-        "format_version = 3",
+        f"format_version = {native.PACKAGE_FORMAT_VERSION}",
         f"id = {q(PACKAGE_ID)}",
         f"version = {q(PACKAGE_VERSION)}",
         'name = "Mega Man X6 Standalone Player Tweaks"',
@@ -316,7 +316,7 @@ def manifest_text(patches: tuple[FixedPatch, ...]) -> str:
         "",
         "[[target]]",
         f"game_id = {q(native.GAME_ID)}",
-        f"disc_sha256 = {q(native.STOCK_SHA256)}",
+        *native.target_files(native.PROGRAM, native.OVERLAYS),
     ]
     for spec in FEATURES:
         lines += [

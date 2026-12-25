@@ -7,7 +7,7 @@ Seamless Loading removes the "Now Loading" screen without fast-forward, faster
 guest CD timing, audio discard or gameplay snapshots. It is enabled by default
 in Mods; disabling it restores the original loader. The catalog no longer
 offers the generic CD Speed or host-paced Fast Loading mods. Target: SLUS-01395
-v1.1 (`disc_sha256 91ef53c1...`).
+v1.1 (any image whose `SLUS_013.95` matches).
 
 ## Player setup
 

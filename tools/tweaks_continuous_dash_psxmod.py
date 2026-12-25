@@ -232,7 +232,7 @@ def stock_guards(stock_path: Path) -> list[dict]:
 
 def manifest_text() -> str:
     lines = [
-        "format_version = 1",
+        f"format_version = {native.PACKAGE_FORMAT_VERSION}",
         f"id = {q(PACKAGE_ID)}",
         f"version = {q(PACKAGE_VERSION)}",
         'name = "Mega Man X6 Continuous Dash Speeds"',
@@ -253,7 +253,7 @@ def manifest_text() -> str:
         "",
         "[[target]]",
         f"game_id = {q(native.GAME_ID)}",
-        f"disc_sha256 = {q(native.STOCK_SHA256)}",
+        *native.target_files(native.PROGRAM),
     ]
     for feature in FEATURES:
         lines += [

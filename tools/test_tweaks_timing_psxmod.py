@@ -126,12 +126,12 @@ class TimingPackageTests(unittest.TestCase):
             ),
         )
 
-    def test_manifest_is_format_4_default_disabled_and_sparse(self) -> None:
+    def test_manifest_is_default_disabled_and_sparse(self) -> None:
         manifest = timing.build_manifest(
             self._fixture_operations(), timing.PACKAGE_VERSION
         )
         parsed = tomllib.loads(manifest)
-        self.assertEqual(parsed["format_version"], 4)
+        self.assertEqual(parsed["format_version"], 16)
         self.assertEqual(parsed["id"], timing.PACKAGE_ID)
         self.assertEqual(len(parsed["feature"]), 6)
         self.assertTrue(

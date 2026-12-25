@@ -1,3 +1,4 @@
+#include "mmx6_disc_identity.h"
 #include "mod_packages.h"
 #include "test_workspace.h"
 
@@ -145,8 +146,7 @@ int main(int argc, char** argv) {
                 package->resolver != "declarative" ||
                 package->targets.size() != 1 ||
                 package->targets.front().game_id != kGameId ||
-                package->targets.front().disc_sha256 != kStockDiscSha256 ||
-                !package->targets.front().exe_sha256.empty() ||
+                !mmx6::targets_files(package->targets.front(), {mmx6::kProgram}) ||
                 package->features.size() != 1 ||
                 package->features.front().id != "input-recording" ||
                 package->features.front().channel != PSXRecompV4::ModChannel::Stable ||
@@ -278,7 +278,7 @@ int main(int argc, char** argv) {
     }
 
     const PSXRecompV4::ModResolution plan =
-        manager.resolve(kGameId, "", kStockDiscSha256);
+        manager.resolve(kGameId, "", kStockDiscSha256, false, mmx6::original_files());
     if (!plan.ok) {
         std::string detail;
         for (const std::string& item : plan.errors) {
@@ -309,7 +309,7 @@ int main(int argc, char** argv) {
     if (!manager.set_feature_enabled("mmx6.enhancement.widescreen", "widescreen", false, &error)) {
         return fail(error);
     }
-    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256),
+    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256, false, mmx6::original_files()),
                           {"mmx6.seamless", "mmx6.diagnostics"})) {
         return fail("Widescreen opt-out must retain loading and diagnostics");
     }
@@ -317,19 +317,19 @@ int main(int argc, char** argv) {
                                      "seamless-loading", false, &error)) {
         return fail(error);
     }
-    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256),
+    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256, false, mmx6::original_files()),
                           {"mmx6.diagnostics"})) {
         return fail("original-loading opt-out must retain diagnostics alone");
     }
     if (!manager.set_feature_enabled("mmx6.diagnostics", "input-recording", false, &error)) {
         return fail(error);
     }
-    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256), {})) {
+    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256, false, mmx6::original_files()), {})) {
         return fail("disabling loading and diagnostics must produce no runtime operations");
     }
     if (!manager.set_feature_enabled("mmx6.enhancement.seamless-loading",
                                      "seamless-loading", true, &error)) return fail(error);
-    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256), {"mmx6.seamless"})) {
+    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256, false, mmx6::original_files()), {"mmx6.seamless"})) {
         return fail("diagnostics opt-out must retain Seamless Loading alone");
     }
     if (!manager.set_feature_enabled("mmx6.enhancement.seamless-loading",
@@ -343,7 +343,7 @@ int main(int argc, char** argv) {
         if (!manager.set_feature_option("mmx6.local-coop", "prototype", "hud_layout", layout, &error)) {
             return fail(error);
         }
-        const auto hud_plan = manager.resolve(kGameId, "", kStockDiscSha256);
+        const auto hud_plan = manager.resolve(kGameId, "", kStockDiscSha256, false, mmx6::original_files());
         if (!plugin_only_plan(hud_plan, {"mmx6.local-coop.prototype"}) ||
             manager.feature_option_value(hud_plan, "mmx6.local-coop", "prototype", "hud_layout") != layout) {
             return fail(std::string("wrong isolated co-op HUD selection: ") + layout);

@@ -1,3 +1,4 @@
+#include "mmx6_disc_identity.h"
 #include "mmx6_tweaks_hooks_resolver.h"
 #include "test_workspace.h"
 
@@ -28,7 +29,7 @@ void check(bool value, const char* message) {
 
 ModPackage valid_package(bool reverse_features = false) {
     ModPackage package;
-    package.format_version = 4;
+    package.format_version = 16;
     package.id = MMX6Mods::kTweaksHooksPackageId;
     package.version = MMX6Mods::kTweaksHooksPackageVersion;
     package.name = "Mega Man X6 Voice Hooks";
@@ -36,8 +37,7 @@ ModPackage valid_package(bool reverse_features = false) {
     package.save_compatibility = "shared";
     ModTarget target;
     target.game_id = "SLUS-01395";
-    target.disc_sha256 =
-        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318";
+    target.disc_files = mmx6::original_files();
     package.targets.push_back(target);
     const std::array<const char*, 4> ids = {
         "voice_boss_intros",
@@ -262,7 +262,7 @@ void test_invalid_manifest_and_selection() {
     }
     {
         ModPackage package = valid_package();
-        package.targets[0].disc_sha256.clear();
+        package.targets[0].disc_files.clear();
         std::vector<ModResolution::Write> writes;
         std::vector<std::string> errors;
         check(!resolve(package, {}, writes, errors),
@@ -349,7 +349,8 @@ void test_manager_integration() {
           "manager must enable warning assets");
     const ModResolution resolved = manager.resolve(
         "SLUS-01395", "",
-        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318");
+        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318",
+        false, mmx6::original_files());
     check(resolved.ok,
           "package manager must invoke the registered trusted resolver");
     check(resolved.writes.size() == 11 && resolved.overlays.size() == 5,
@@ -367,7 +368,8 @@ void test_manager_integration() {
           "manager must enable the external retranslation feature");
     const ModResolution translated = manager.resolve(
         "SLUS-01395", "",
-        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318");
+        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318",
+        false, mmx6::original_files());
     const bool found_composed = std::any_of(
         translated.overlays.begin(), translated.overlays.end(),
         [](const ModResolution::Overlay& overlay) {
@@ -403,7 +405,8 @@ void test_local_archive_when_supplied() {
           "installed local archive must expose flat features");
     const ModResolution resolved = manager.resolve(
         "SLUS-01395", "",
-        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318");
+        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318",
+        false, mmx6::original_files());
     check(resolved.ok && resolved.writes.size() == 3,
           "installed local archive must resolve through game-owned hooks");
     fs::remove_all(root, ec);

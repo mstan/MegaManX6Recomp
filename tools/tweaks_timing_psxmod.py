@@ -1014,7 +1014,7 @@ def build_manifest(
     operations: tuple[SparsePatch, ...], package_version: str
 ) -> str:
     lines = [
-        "format_version = 4",
+        f"format_version = {native.PACKAGE_FORMAT_VERSION}",
         f"id = {_q(PACKAGE_ID)}",
         f"version = {_q(package_version)}",
         f"name = {_q(PACKAGE_NAME)}",
@@ -1035,7 +1035,7 @@ def build_manifest(
         "",
         "[[target]]",
         f"game_id = {_q(native.GAME_ID)}",
-        f"disc_sha256 = {_q(native.STOCK_SHA256)}",
+        *native.target_files(native.PROGRAM, native.OVERLAYS),
     ]
     for feature in FEATURES:
         lines += [

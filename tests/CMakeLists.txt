@@ -57,6 +57,9 @@ add_test(NAME mmx6_tweaks_hooks_test COMMAND "./$<TARGET_FILE_NAME:mmx6_tweaks_h
 mmx6_test(mmx6_preloaded_mods_test test_preloaded_mods.cpp
     MODS ${MMX6_RESOLVERS} ENGINE ${MMX6_PACKAGE_ENGINE} LIBS recomp-image-core::core)
 add_test(NAME mmx6_preloaded_mods_test COMMAND mmx6_preloaded_mods_test "${MMX6_CATALOG}")
+mmx6_test(mmx6_disc_identity_test test_disc_identity.cpp
+    MODS ${MMX6_RESOLVERS} ENGINE ${MMX6_PACKAGE_ENGINE} LIBS recomp-image-core::core)
+add_test(NAME mmx6_disc_identity_test COMMAND mmx6_disc_identity_test "${MMX6_CATALOG}")
 mmx6_test(mmx6_seamless_mod_matrix_test test_seamless_mod_matrix.cpp
     MODS ${MMX6_RESOLVERS} ENGINE ${MMX6_PACKAGE_ENGINE} LIBS recomp-image-core::core)
 add_test(NAME mmx6_seamless_mod_matrix_test COMMAND mmx6_seamless_mod_matrix_test "${MMX6_CATALOG}")

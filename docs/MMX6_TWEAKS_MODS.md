@@ -584,7 +584,7 @@ package-sized mega-feature. The right pane contains only the actual values.
 There is no redundant enabled option; the feature checkbox already supplies
 that state.
 
-All operations use package format 4. A patch guards the complete stock
+All operations use package format 16. A patch guards the complete stock
 instruction or four-byte animation record, but owns only its declared dynamic
 field. This matters for the Saber records: cancellability flags occupy adjacent
 bytes and must remain independently composable with timing. The converter

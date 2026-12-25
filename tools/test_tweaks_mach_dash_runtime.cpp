@@ -1,4 +1,5 @@
 #include "mod_packages.h"
+#include "../src/mods/mmx6_disc_identity.h"
 
 #include <filesystem>
 #include <iostream>
@@ -70,11 +71,11 @@ int main(int argc, char** argv) {
           "install: " + error);
     check(id == kPackage && version == "1.0.0", "installed identity");
     check(manager.load_state(&error), "load state: " + error);
-    check(manager.resolve(kGame, {}, kDisc).writes.empty(),
+    check(manager.resolve(kGame, {}, kDisc, false, mmx6::original_files()).writes.empty(),
           "default-disabled no-op");
     check(manager.set_feature_enabled(kPackage, kFeature, true, &error),
           "enable behavior: " + error);
-    ModResolution defaults = manager.resolve(kGame, {}, kDisc);
+    ModResolution defaults = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(defaults.ok && defaults.writes.empty(),
           "enabled stock options are a complete no-op");
 
@@ -84,7 +85,7 @@ int main(int argc, char** argv) {
     check(set(manager, "duration", "20", error), "set duration");
     check(set(manager, "speed", "600000", error), "set speed");
     check(set(manager, "immunity", "12", error), "set immunity");
-    ModResolution all = manager.resolve(kGame, {}, kDisc);
+    ModResolution all = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     if (!all.ok) {
         for (const std::string& value : all.errors)
             std::cerr << value << "\n";
@@ -100,7 +101,7 @@ int main(int argc, char** argv) {
                   write.feature_id == kFeature,
               "single coherent package/feature owner");
     }
-    check(manager.resolve(kGame, {}, kDisc).fingerprint == all.fingerprint,
+    check(manager.resolve(kGame, {}, kDisc, false, mmx6::original_files()).fingerprint == all.fingerprint,
           "repeated full resolution deterministic");
     check(resolved_byte(all, ModPatchTarget::MainExe, 0x8003F37C) == 20,
           "duration byte matches upstream");
@@ -117,11 +118,11 @@ int main(int argc, char** argv) {
     // Upstream GuiControl makes Hybrid + No Stop resolve to Normal and restores
     // duration/speed defaults. Prove the resolver does not depend on set order.
     check(set(manager, "wait", "no_stop", error), "set no stop");
-    ModResolution normalized_hybrid = manager.resolve(kGame, {}, kDisc);
+    ModResolution normalized_hybrid = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(set(manager, "input", "normal", error), "set normal");
     check(set(manager, "duration", "15", error), "restore duration");
     check(set(manager, "speed", "540672", error), "restore speed");
-    ModResolution explicit_normal = manager.resolve(kGame, {}, kDisc);
+    ModResolution explicit_normal = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(normalized_hybrid.ok && explicit_normal.ok &&
               same_writes(normalized_hybrid, explicit_normal),
           "Hybrid + No Stop normalization is order independent");
@@ -134,7 +135,7 @@ int main(int argc, char** argv) {
           "immunity lower bound enforced");
     check(manager.set_feature_enabled(kPackage, kFeature, false, &error),
           "disable behavior");
-    check(manager.resolve(kGame, {}, kDisc).writes.empty(),
+    check(manager.resolve(kGame, {}, kDisc, false, mmx6::original_files()).writes.empty(),
           "disable restores no-op");
 
     fs::remove_all(root, ec);

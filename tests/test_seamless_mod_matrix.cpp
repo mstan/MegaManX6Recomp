@@ -10,6 +10,7 @@
  *     loader ("original-loader");
  *   - anything else does not interact with resident loading.
  * The printed matrix is the documented support table; assertions pin it. */
+#include "mmx6_disc_identity.h"
 #include "mod_packages.h"
 #include "mmx6_seamless_callers.h"
 #include "test_workspace.h"
@@ -153,17 +154,17 @@ int main(int argc, char **argv) {
 
     /* Verify the real defaults before isolating the single-feature matrix.
      * The observer implementation is deliberately not linked into this fixture. */
-    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256),
+    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256, false, mmx6::original_files()),
                           {"mmx6.seamless", "mmx6.diagnostics", "mmx6.widescreen"}))
         return fail("default catalog must resolve loading, diagnostics and Widescreen only");
     if (!manager.set_feature_enabled("mmx6.diagnostics", "input-recording", false, &error))
         return fail(error);
-    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256),
+    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256, false, mmx6::original_files()),
                           {"mmx6.seamless", "mmx6.widescreen"}))
         return fail("diagnostics opt-out must preserve loading and Widescreen");
     if (!manager.set_feature_enabled("mmx6.enhancement.widescreen", "widescreen", false, &error))
         return fail(error);
-    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256), {"mmx6.seamless"}))
+    if (!plugin_only_plan(manager.resolve(kGameId, "", kStockDiscSha256, false, mmx6::original_files()), {"mmx6.seamless"}))
         return fail("Widescreen opt-out must preserve the loader-only matrix baseline");
 
     /* Every feature alone, with Seamless Loading enabled. Diagnostics is also
@@ -178,7 +179,7 @@ int main(int argc, char **argv) {
     bool checked_diagnostics = false;
     for (const auto &[package, feature] : features) {
         if (!manager.set_feature_enabled(package, feature, true, &error)) return fail(error);
-        const auto feature_plan = manager.resolve(kGameId, "", kStockDiscSha256);
+        const auto feature_plan = manager.resolve(kGameId, "", kStockDiscSha256, false, mmx6::original_files());
         const bool diagnostics = package == "mmx6.diagnostics" && feature == "input-recording";
         if (diagnostics) {
             if (!plugin_only_plan(feature_plan, {"mmx6.seamless", "mmx6.diagnostics"}))
@@ -196,7 +197,7 @@ int main(int argc, char **argv) {
                 for (const auto &f : p->features) extra.emplace_back(dependency, f.id);
             for (const auto &[p, f] : extra) manager.set_feature_enabled(p, f, true, &error);
             row = analyse(package + "/" + feature + " (+" + dependency + ")",
-                          manager.resolve(kGameId, "", kStockDiscSha256));
+                          manager.resolve(kGameId, "", kStockDiscSha256, false, mmx6::original_files()));
             for (const auto &[p, f] : extra) manager.set_feature_enabled(p, f, false, &error);
         }
         rows.push_back(row);
@@ -205,7 +206,7 @@ int main(int argc, char **argv) {
     if (!checked_diagnostics) return fail("diagnostics feature is missing from the matrix");
     /* Every feature at once, when the catalog allows that combination. */
     for (const auto &[package, feature] : features) manager.set_feature_enabled(package, feature, true, &error);
-    Row all = analyse("ALL FEATURES", manager.resolve(kGameId, "", kStockDiscSha256));
+    Row all = analyse("ALL FEATURES", manager.resolve(kGameId, "", kStockDiscSha256, false, mmx6::original_files()));
 
     std::map<std::string, unsigned> totals;
     for (const auto &r : rows) {

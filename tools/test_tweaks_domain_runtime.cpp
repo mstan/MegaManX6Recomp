@@ -1,4 +1,5 @@
 #include "mod_packages.h"
+#include "../src/mods/mmx6_disc_identity.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -77,7 +78,7 @@ int main(int argc, char** argv) {
               "install " + package.id + ": " + error);
 
     check(manager.load_state(&error), "load state: " + error);
-    ModResolution disabled = manager.resolve(kGame, {}, kDisc);
+    ModResolution disabled = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(disabled.ok && disabled.writes.empty(),
           "all domain features default disabled");
 
@@ -125,7 +126,7 @@ int main(int argc, char** argv) {
               "gate_orb_explosion_damage", "damage", "5", &error),
           "set Gate orb damage: " + error);
 
-    ModResolution combined = manager.resolve(kGame, {}, kDisc);
+    ModResolution combined = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(combined.ok, "all new domain packages compose: " +
           (combined.errors.empty() ? std::string() : combined.errors.front()));
     for (const PackageInput& package : packages)
@@ -166,7 +167,7 @@ int main(int argc, char** argv) {
         check(manager.set_feature_enabled(
                   "mmx6.tweaks.assets", "mugshot_alia", true, &error),
               "enable typed Alia asset: " + error);
-        ModResolution ecosystem = manager.resolve(kGame, {}, kDisc);
+        ModResolution ecosystem = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
         check(ecosystem.ok,
               "general + stage + boss + damage + retranslation + assets "
               "must compose: " +

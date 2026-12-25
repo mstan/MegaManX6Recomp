@@ -35,7 +35,7 @@ def file_sha256(path: Path) -> str:
 
 def manifest_text() -> str:
     lines = [
-        "format_version = 1",
+        f"format_version = {native.PACKAGE_FORMAT_VERSION}",
         f"id = {q(PACKAGE_ID)}",
         f"version = {q(PACKAGE_VERSION)}",
         'name = "Mega Man X6 In-Game Settings Menu"',
@@ -60,7 +60,7 @@ def manifest_text() -> str:
         "",
         "[[target]]",
         f"game_id = {q(native.GAME_ID)}",
-        f"disc_sha256 = {q(native.STOCK_SHA256)}",
+        *native.target_files(native.PROGRAM, native.OVERLAYS),
         "",
         "[[feature]]",
         'id = "settings_menu_options"',

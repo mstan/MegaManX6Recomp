@@ -1,4 +1,5 @@
 #include "mod_packages.h"
+#include "../src/mods/mmx6_disc_identity.h"
 
 #include <filesystem>
 #include <iostream>
@@ -36,7 +37,7 @@ int main(int argc, char** argv) {
         "install: " + error);
     check(id == kPackage && version == "1.0.0", "installed identity");
     check(manager.load_state(&error), "load state: " + error);
-    check(manager.resolve(kGame, {}, kDisc).writes.empty(),
+    check(manager.resolve(kGame, {}, kDisc, false, mmx6::original_files()).writes.empty(),
           "default-disabled no-op");
 
     check(manager.set_feature_enabled(
@@ -46,7 +47,7 @@ int main(int argc, char** argv) {
               kPackage, "continuous_dash_speed_normal", "speed",
               "333333", &error),
           "set normal speed: " + error);
-    ModResolution normal = manager.resolve(kGame, {}, kDisc);
+    ModResolution normal = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     if (!normal.ok || normal.writes.size() != 3) {
         std::cerr << "normal writes=" << normal.writes.size() << " errors=";
         for (const std::string& value : normal.errors)
@@ -72,11 +73,11 @@ int main(int argc, char** argv) {
               kPackage, "continuous_dash_speed_hyper", "speed",
               "123456", &error),
           "set Hyper speed: " + error);
-    ModResolution both = manager.resolve(kGame, {}, kDisc);
+    ModResolution both = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(both.ok && both.writes.size() == 3,
           "both rows compose without a duplicate foundation");
     check(both.diagnostics.empty(), "all-feature plan has no collisions");
-    check(manager.resolve(kGame, {}, kDisc).fingerprint == both.fingerprint,
+    check(manager.resolve(kGame, {}, kDisc, false, mmx6::original_files()).fingerprint == both.fingerprint,
           "all-feature plan deterministic");
     check(!manager.set_feature_option(
               kPackage, "continuous_dash_speed_normal", "speed",
@@ -90,13 +91,13 @@ int main(int argc, char** argv) {
     check(manager.set_feature_enabled(
               kPackage, "continuous_dash_speed_normal", false, &error),
           "disable normal");
-    ModResolution hyper = manager.resolve(kGame, {}, kDisc);
+    ModResolution hyper = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(hyper.ok && hyper.writes.size() == 1,
           "Hyper-only owns one complete foundation");
     check(manager.set_feature_enabled(
               kPackage, "continuous_dash_speed_hyper", false, &error),
           "disable Hyper");
-    check(manager.resolve(kGame, {}, kDisc).writes.empty(),
+    check(manager.resolve(kGame, {}, kDisc, false, mmx6::original_files()).writes.empty(),
           "disable all restores no-op");
 
     fs::remove_all(root, ec);
