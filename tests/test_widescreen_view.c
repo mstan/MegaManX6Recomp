@@ -241,6 +241,20 @@ int main(void) {
             assert(cpu.gpr[2]==(deferred?1:0x1234));
         }
     }
+    /* Bosses wait for the original scan in every stage, not only the intro. */
+    const uint8_t encounters[]={0x10,0x18,0x19,0x1d,0x30,0x31,0x32,0x33,0x34,
+        0x36,0x37,0x38,0x39,0x3a,0x3c,0x3d,0x3e};
+    for(stage=0;stage<=16;++stage) for(unsigned type=0;type<0x50;++type) {
+        int held=memchr(encounters,(int)type,sizeof encounters)!=NULL ||
+                 (stage==6 && (type==10 || type==14));
+        object[3]=0; object[1]=(uint8_t)type;
+        cpu.gpr[4]=0x80091000u; cpu.gpr[2]=0x1234;
+        supplemental_scan=1;
+        assert(placement_filter(&cpu,0x80029e7cu)==held);
+        assert(cpu.gpr[2]==(held?1u:0x1234u));
+        supplemental_scan=0; assert(!placement_filter(&cpu,0x80029e7cu));
+    }
+    stage=0;
     supplemental_scan=0;
     const unsigned visible_types[]={2,8,9,0x30};
     for(stage=0;stage<2;++stage) for(area=0;area<2;++area)

@@ -63,7 +63,7 @@ class PlayerStandaloneTests(unittest.TestCase):
             ),
         )
         parsed = tomllib.loads(player.manifest_text(patches))
-        self.assertEqual(parsed["format_version"], 3)
+        self.assertEqual(parsed["format_version"], 16)
         self.assertEqual(parsed["resolver"], f"builtin:{player.RESOLVER_ID}")
         self.assertEqual(len(parsed["feature"]), 3)
         self.assertTrue(

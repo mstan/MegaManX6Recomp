@@ -1,4 +1,5 @@
 #include "mod_packages.h"
+#include "../src/mods/mmx6_disc_identity.h"
 #include "../tests/test_workspace.h"
 
 #include <algorithm>
@@ -68,7 +69,7 @@ int main(int argc, char** argv) {
           "installed package identity");
     check(manager.load_state(&error), "load state: " + error);
 
-    ModResolution disabled = manager.resolve(kGame, {}, kDisc);
+    ModResolution disabled = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(disabled.ok && disabled.writes.empty(),
           "all features default disabled");
 
@@ -83,7 +84,7 @@ int main(int argc, char** argv) {
     for (const std::string& feature : features)
         check(manager.set_feature_enabled(kPackage, feature, true, &error),
               "enable " + feature + ": " + error);
-    ModResolution stock_defaults = manager.resolve(kGame, {}, kDisc);
+    ModResolution stock_defaults = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(stock_defaults.ok && stock_defaults.writes.empty(),
           "enabled stock defaults elide every sparse field");
 
@@ -127,7 +128,7 @@ int main(int argc, char** argv) {
               manager, "nightmare_dark_opacity", "opacity", "28", error),
           "set Nightmare Dark opacity");
 
-    ModResolution all = manager.resolve(kGame, {}, kDisc);
+    ModResolution all = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(all.ok, "all admitted controls resolve: " +
                       (all.errors.empty() ? std::string{} : all.errors[0]));
     check(all.writes.size() == 56, "complete selected plan has 56 writes");
@@ -184,7 +185,7 @@ int main(int argc, char** argv) {
     check(saw_animation && saw_cap && saw_cap_plus_one &&
               saw_display_helper && saw_opacity && saw_opacity_minus_one,
           "resolved bytes reproduce direct, additive, and conditional values");
-    check(manager.resolve(kGame, {}, kDisc).fingerprint == all.fingerprint,
+    check(manager.resolve(kGame, {}, kDisc, false, mmx6::original_files()).fingerprint == all.fingerprint,
           "selected plan fingerprint is deterministic");
 
     for (const std::string& feature : features)
@@ -194,13 +195,13 @@ int main(int argc, char** argv) {
     check(set_value(
               manager, "maximum_lives", "maximum", "9", error),
           "restore stock maximum");
-    ModResolution stock_lives = manager.resolve(kGame, {}, kDisc);
+    ModResolution stock_lives = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(stock_lives.ok && stock_lives.writes.empty(),
           "Maximum Lives 9 is a complete stock no-op");
     check(set_value(
               manager, "maximum_lives", "maximum", "10", error),
           "restore non-stock maximum");
-    ModResolution double_digit_lives = manager.resolve(kGame, {}, kDisc);
+    ModResolution double_digit_lives = manager.resolve(kGame, {}, kDisc, false, mmx6::original_files());
     check(double_digit_lives.ok &&
               feature_writes(double_digit_lives, "maximum_lives") == 5,
           "Maximum Lives 10 activates the display helper boundary");

@@ -330,7 +330,7 @@ def _choice(lines: list[str], value: str, label: str) -> None:
 
 def manifest_text() -> str:
     lines = [
-        "format_version = 1",
+        f"format_version = {native.PACKAGE_FORMAT_VERSION}",
         f"id = {q(PACKAGE_ID)}",
         f"version = {q(PACKAGE_VERSION)}",
         'name = "Mega Man X6 Blade Mach Dash"',
@@ -351,7 +351,7 @@ def manifest_text() -> str:
         "",
         "[[target]]",
         f"game_id = {q(native.GAME_ID)}",
-        f"disc_sha256 = {q(native.STOCK_SHA256)}",
+        *native.target_files(native.PROGRAM, native.OVERLAYS),
         "",
         "[[feature]]",
         f"id = {q(FEATURE_ID)}",

@@ -155,8 +155,9 @@ class LocalIntegrationTests(unittest.TestCase):
                     archive.read("manifest.toml").decode("utf-8")
                 )
             self.assertEqual(manifest["id"], assets.PACKAGE_ID)
+            self.assertNotIn("disc_sha256", manifest["target"][0])
             self.assertEqual(
-                manifest["target"][0]["disc_sha256"], native.STOCK_SHA256
+                set(manifest["target"][0]["disc_files"]), set(native.DISC_FILES)
             )
             self.assertTrue(
                 all(

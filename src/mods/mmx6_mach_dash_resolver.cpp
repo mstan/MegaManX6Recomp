@@ -1,3 +1,4 @@
+#include "mmx6_disc_identity.h"
 #include "mod_packages.h"
 
 #include <algorithm>
@@ -20,8 +21,6 @@ constexpr std::string_view kVersion = "1.1.0";
 constexpr std::string_view kResolverId = "mmx6-mach-dash";
 constexpr std::string_view kFeatureId = "blade_mach_dash_behavior";
 constexpr std::string_view kGameId = "SLUS-01395";
-constexpr std::string_view kStockDisc =
-    "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318";
 
 struct Operation {
     ModPatchTarget target;
@@ -277,8 +276,8 @@ bool validate(
         package.resolver != "builtin:" + std::string(kResolverId) ||
         package.targets.size() != 1 ||
         package.targets[0].game_id != kGameId ||
-        package.targets[0].disc_sha256 != kStockDisc ||
-        !package.targets[0].exe_sha256.empty() ||
+        !mmx6::targets_files(package.targets[0],
+                             {mmx6::kProgram, mmx6::kOverlays}) ||
         package.features.size() != 1 ||
         package.features[0].id != kFeatureId ||
         package.features[0].default_enabled ||

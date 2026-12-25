@@ -1,3 +1,4 @@
+#include "mmx6_disc_identity.h"
 #include "mmx6_tweaks_hooks_resolver.h"
 
 #include <algorithm>
@@ -19,8 +20,6 @@ using PSXRecompV4::ModSelection;
 
 constexpr const char* kResolverName = "builtin:mmx6.tweaks.hooks";
 constexpr const char* kGameId = "SLUS-01395";
-constexpr const char* kStockDiscSha256 =
-    "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318";
 constexpr const char* kFoundationFeature = "voice_code_foundation";
 constexpr uint64_t kVoiceCodeAddress = 0x80076440ull;
 constexpr size_t kVoiceCodeSize = 0x74;
@@ -200,15 +199,15 @@ bool validate_package(const ModPackage& package,
         fail(package, errors, "unsupported trusted resolver package version");
         return false;
     }
-    if (package.format_version != 4 || package.resolver != kResolverName) {
+    if (package.format_version != 16 || package.resolver != kResolverName) {
         fail(package, errors, "trusted resolver manifest contract mismatch");
         return false;
     }
     if (package.save_compatibility != "shared" ||
         package.targets.size() != 1 ||
         package.targets[0].game_id != kGameId ||
-        !package.targets[0].exe_sha256.empty() ||
-        package.targets[0].disc_sha256 != kStockDiscSha256 ||
+        !mmx6::targets_files(package.targets[0],
+                             {mmx6::kProgram, mmx6::kOverlays, mmx6::kData}) ||
         !package.dependencies.empty() || !package.conflicts.empty() ||
         !package.options.empty() || !package.constraints.empty() ||
         !package.patches.empty() ||

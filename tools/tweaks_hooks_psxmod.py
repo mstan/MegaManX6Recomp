@@ -446,7 +446,7 @@ def warning_asset_path(asset: WarningAsset) -> str:
 
 def manifest_text(assets: list[WarningAsset]) -> str:
     lines = [
-        "format_version = 4",
+        f"format_version = {native.PACKAGE_FORMAT_VERSION}",
         f"id = {toml_quote(PACKAGE_ID)}",
         f"version = {toml_quote(PACKAGE_VERSION)}",
         'name = "Mega Man X6 Voice Hooks"',
@@ -466,7 +466,7 @@ def manifest_text(assets: list[WarningAsset]) -> str:
         "",
         "[[target]]",
         f"game_id = {toml_quote(native.GAME_ID)}",
-        f"disc_sha256 = {toml_quote(STOCK_SHA256)}",
+        *native.target_files(native.PROGRAM, native.OVERLAYS, native.DATA),
     ]
     for spec in VOICE_SPECS:
         lines.extend(

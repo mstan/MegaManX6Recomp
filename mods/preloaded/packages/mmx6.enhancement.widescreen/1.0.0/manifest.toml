@@ -1,4 +1,4 @@
-format_version = 5
+format_version = 16
 id = "mmx6.enhancement.widescreen"
 version = "1.0.0"
 name = "Widescreen"
@@ -9,7 +9,10 @@ save_compatibility = "shared"
 
 [[target]]
 game_id = "SLUS-01395"
-disc_sha256 = "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318"
+[target.disc_files]
+"SLUS_013.95" = "dd4bea378ac7ad5266d9b44f779097f3bbfe473eac31703566dec5495e6a1046"
+"ROCK_X6.BIN" = { sha256 = "55b03e4ecc13d6110ff300f80b7000b0f97234e19f1b846aa2b885eece30d80f", lba = 211185 }
+"ROCK_X6.DAT" = { sha256 = "03c0c927194a0c8321ae207707abd5fc662bb13aa80c26145ee363cc716c2c9a", lba = 211998 }
 
 # One feature, one option. The launcher used to carry this as two separate
 # Settings rows (an aspect selector plus a distinct experimental 21:9 row),

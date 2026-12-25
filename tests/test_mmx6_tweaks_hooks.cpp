@@ -1,3 +1,4 @@
+#include "mmx6_disc_identity.h"
 #include "mmx6_tweaks_hooks_resolver.h"
 #include "test_workspace.h"
 
@@ -28,7 +29,7 @@ void check(bool value, const char* message) {
 
 ModPackage valid_package(bool reverse_features = false) {
     ModPackage package;
-    package.format_version = 4;
+    package.format_version = 16;
     package.id = MMX6Mods::kTweaksHooksPackageId;
     package.version = MMX6Mods::kTweaksHooksPackageVersion;
     package.name = "Mega Man X6 Voice Hooks";
@@ -36,8 +37,7 @@ ModPackage valid_package(bool reverse_features = false) {
     package.save_compatibility = "shared";
     ModTarget target;
     target.game_id = "SLUS-01395";
-    target.disc_sha256 =
-        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318";
+    target.disc_files = mmx6::original_files();
     package.targets.push_back(target);
     const std::array<const char*, 4> ids = {
         "voice_boss_intros",
@@ -262,7 +262,7 @@ void test_invalid_manifest_and_selection() {
     }
     {
         ModPackage package = valid_package();
-        package.targets[0].disc_sha256.clear();
+        package.targets[0].disc_files.clear();
         std::vector<ModResolution::Write> writes;
         std::vector<std::string> errors;
         check(!resolve(package, {}, writes, errors),
@@ -311,14 +311,14 @@ void test_invalid_manifest_and_selection() {
     }
 }
 
-void test_manager_integration() {
+void test_manager_integration(const fs::path& title_root) {
     std::error_code ec;
     const auto root = reserve_test_workspace("mmx6-tweaks-hooks-resolver", ec);
     if (root.empty()) {
         check(false, "could not reserve hook resolver workspace");
         return;
     }
-    const fs::path source = fs::path(__FILE__).parent_path().parent_path() /
+    const fs::path source = title_root /
         "mods" / "preloaded" / "packages" / "mmx6.tweaks.hooks" / "1.1.0";
     const fs::path destination = root / "packages" /
         "mmx6.tweaks.hooks" / "1.1.0";
@@ -326,7 +326,7 @@ void test_manager_integration() {
     fs::copy(source, destination, fs::copy_options::recursive, ec);
     check(!ec, "preloaded trusted hook package must copy into test root");
     const fs::path native_source =
-        fs::path(__FILE__).parent_path().parent_path() / "mods" /
+        title_root / "mods" /
         "preloaded" / "packages" / "mmx6.tweaks.native" / "1.10.5";
     const fs::path native_destination = root / "packages" /
         "mmx6.tweaks.native" / "1.10.5";
@@ -349,7 +349,8 @@ void test_manager_integration() {
           "manager must enable warning assets");
     const ModResolution resolved = manager.resolve(
         "SLUS-01395", "",
-        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318");
+        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318",
+        false, mmx6::original_files());
     check(resolved.ok,
           "package manager must invoke the registered trusted resolver");
     check(resolved.writes.size() == 11 && resolved.overlays.size() == 5,
@@ -367,7 +368,8 @@ void test_manager_integration() {
           "manager must enable the external retranslation feature");
     const ModResolution translated = manager.resolve(
         "SLUS-01395", "",
-        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318");
+        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318",
+        false, mmx6::original_files());
     const bool found_composed = std::any_of(
         translated.overlays.begin(), translated.overlays.end(),
         [](const ModResolution::Overlay& overlay) {
@@ -403,7 +405,8 @@ void test_local_archive_when_supplied() {
           "installed local archive must expose flat features");
     const ModResolution resolved = manager.resolve(
         "SLUS-01395", "",
-        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318");
+        "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318",
+        false, mmx6::original_files());
     check(resolved.ok && resolved.writes.size() == 3,
           "installed local archive must resolve through game-owned hooks");
     fs::remove_all(root, ec);
@@ -411,12 +414,16 @@ void test_local_archive_when_supplied() {
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc != 2) {
+        std::cerr << "usage: " << argv[0] << " <title root>\n";
+        return 2;
+    }
     test_disabled_is_empty();
     test_independent_composition();
     test_all_stock_guards_and_order();
     test_invalid_manifest_and_selection();
-    test_manager_integration();
+    test_manager_integration(fs::u8path(argv[1]));
     test_local_archive_when_supplied();
     if (failures)
         std::cerr << failures << " MMX6 hook resolver test(s) failed\n";

@@ -1,3 +1,4 @@
+#include "mmx6_disc_identity.h"
 #include "mod_packages.h"
 
 #include <algorithm>
@@ -24,8 +25,6 @@ constexpr std::string_view kPackageId = "mmx6.tweaks.damage-rules";
 constexpr std::string_view kPackageVersion = "1.2.0";
 constexpr std::string_view kResolverId = "mmx6-damage-rules";
 constexpr std::string_view kGameId = "SLUS-01395";
-constexpr std::string_view kStockDisc =
-    "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318";
 
 struct BossOption {
     uint8_t boss;
@@ -459,8 +458,8 @@ bool validate(const ModPackage& package, std::vector<std::string>& errors) {
         package.resolver != "builtin:" + std::string(kResolverId) ||
         package.targets.size() != 1 ||
         package.targets[0].game_id != kGameId ||
-        package.targets[0].disc_sha256 != kStockDisc ||
-        !package.targets[0].exe_sha256.empty() || !package.patches.empty() ||
+        !mmx6::targets_files(package.targets[0],
+                             {mmx6::kProgram, mmx6::kOverlays}) || !package.patches.empty() ||
         !package.overlays.empty() || !package.derived_discs.empty() ||
         !package.dependencies.empty() || !package.conflicts.empty() ||
         !package.constraints.empty()

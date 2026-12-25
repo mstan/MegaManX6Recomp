@@ -36,6 +36,29 @@ SLUS_NAME = "SLUS_013.95"
 STOCK_SHA256 = (
     "91ef53c12c3a3eb3362d51d524d3f83cd4ff8e68bf2d2ad6c5c8ea4e0310d318"
 )
+# Packages target the original files they depend on, not the whole image; the
+# conversion inputs above stay the verified dump. Same values as
+# src/mods/mmx6_disc_identity.h.
+PACKAGE_FORMAT_VERSION = 16
+PROGRAM, OVERLAYS, DATA = "SLUS_013.95", "ROCK_X6.BIN", "ROCK_X6.DAT"
+DISC_FILES = {
+    PROGRAM: ("dd4bea378ac7ad5266d9b44f779097f3bbfe473eac31703566dec5495e6a1046", None),
+    OVERLAYS: ("55b03e4ecc13d6110ff300f80b7000b0f97234e19f1b846aa2b885eece30d80f", 211185),
+    DATA: ("03c0c927194a0c8321ae207707abd5fc662bb13aa80c26145ee363cc716c2c9a", 211998),
+}
+
+
+def target_files(*names: str) -> list[str]:
+    lines = ["[target.disc_files]"]
+    for name in names:
+        digest, lba = DISC_FILES[name]
+        lines.append(
+            f'"{name}" = "{digest}"' if lba is None else
+            f'"{name}" = {{ sha256 = "{digest}", lba = {lba} }}'
+        )
+    return lines
+
+
 HELPER_SOURCE_CONTROLS = {
     "LivesDisplay01",
     "LivesDisplay02",
@@ -4974,25 +4997,8 @@ def build_manifest(
         for constraint in PARAM_CONSTRAINTS
         if constraint.feature_id in features
     )
-    has_feature_requirements = (
-        INFINITE_LIVES_FEATURE_ID in features
-        or LOADING_LOGO_FEATURE_ID in features
-    )
-    format_version = (
-        4
-        if has_feature_requirements
-        else
-        3
-        if manifest_constraints
-        or any(
-            patch.encoding == "mips_lui_ori_u32"
-            or patch.omit_when_default
-            for patch in param_patches
-        )
-        else 2 if param_patches else 1
-    )
     lines = [
-        f"format_version = {format_version}",
+        f"format_version = {PACKAGE_FORMAT_VERSION}",
         'id = "mmx6.tweaks.native"',
         f"version = {q(package_version)}",
         'name = "Mega Man X6 Tweaks"',
@@ -5013,7 +5019,7 @@ def build_manifest(
         "",
         "[[target]]",
         f"game_id = {q(GAME_ID)}",
-        f"disc_sha256 = {q(STOCK_SHA256)}",
+        *target_files(PROGRAM, OVERLAYS, DATA),
     ]
     if "title_screen" in features:
         lines += [

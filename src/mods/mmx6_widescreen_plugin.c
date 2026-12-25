@@ -154,11 +154,25 @@ static int mmx6_intro_npc_start_filter(CPUState *cpu, uint32_t address) {
     return x <= camera_x - 48 || x >= camera_x + 368 ||
            y <= camera_y - 48 || y >= camera_y + 288;
 }
+/* Enemy types whose stage handler registers the encounter's boss in 800CCEF0
+ * or takes control of the player through 8003D308 (type1D, Gate's stage).
+ * Their setup runs the warning, dialogue, health bar and attacks, so creating
+ * one from the revealed strips started the fight in the corridor before the
+ * boss door (#55). They wait for the original scan in every stage. */
+static int mmx6_encounter(unsigned category, unsigned type) {
+    static const uint8_t types[] = {
+        0x10, 0x18, 0x19, 0x1d, 0x30, 0x31, 0x32, 0x33, 0x34,
+        0x36, 0x37, 0x38, 0x39, 0x3a, 0x3c, 0x3d, 0x3e
+    };
+    if (category >= 3u) return 0;
+    for (unsigned i = 0; i < sizeof types; ++i) if (types[i] == type) return 1;
+    return 0;
+}
 static uint32_t resize_state;
 static int supplemental_scan;
 /* Categories 0..2 are difficulty-gated enemies. Other categories allocate
  * event, NPC and effect pools whose constructors may immediately take control
- * of X. Intro enemy 0x30 is the boss, also started by placement activation.
+ * of X. Boss encounters live in 0..2 too and stay native in every stage.
  * Audited visible exceptions: resident type8 doors trigger on player contact;
  * intro type2 breakable blocks have ordinary damage/lifetime logic; intro
  * type8 NPCs have a separate guarded sequence phase. Other scene controllers
@@ -170,8 +184,8 @@ static int mmx6_extra_placement_filter(CPUState *cpu, uint32_t address) {
     unsigned category = psx_mod_read_byte(record + 3u) & 15u;
     unsigned type = psx_mod_read_byte(record + 1u);
     int intro = mmx6_intro_scene();
-    int boss = intro && type == 0x30;
-    if (category < 3u && !boss && !mmx6_native_enemy(category, type)) return 0;
+    if (category < 3u && !mmx6_encounter(category, type) &&
+        !mmx6_native_enemy(category, type)) return 0;
     if (category == 4u && (type == 8u || (intro && type == 2u))) return 0;
     if (intro && category == 5u && type == 8u &&
         psx_mod_read_byte(record + 2u) == 0u) return 0;
