@@ -82,6 +82,10 @@ foreach(MMX6_TOOL release_config edc_ecc)
         "${MMX6_ROOT}/tools/test_${MMX6_TOOL}.py")
 endforeach()
 
+add_test(NAME mmx6_mod_hook_sites_test COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/test_mod_hook_sites.py")
+list(APPEND MMX6_REGISTERED test_mod_hook_sites.py)
+
 # Co-op, replay and host-lab fixtures lost their registration in the same move
 # (8923897). They return together with the co-op rework.
 file(GLOB MMX6_COOP_PENDING CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}"
