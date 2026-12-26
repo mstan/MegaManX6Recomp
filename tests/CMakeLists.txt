@@ -89,7 +89,29 @@ add_test(NAME mmx6_mod_hook_sites_test COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/test_mod_hook_sites.py")
 list(APPEND MMX6_REGISTERED test_mod_hook_sites.py)
 
-# Co-op, replay and host-lab fixtures lost their registration in the same move
+# The normal-session catalog a release ships. It offers its pinned build only,
+# built by a qualified compiler, and never from a developer or lab build.
+foreach(MMX6_CASE enabled debug lab wrong-contract pgxp)
+    set(MMX6_TARGET mmx6_release_host_profile_${MMX6_CASE}_test)
+    mmx6_test(${MMX6_TARGET} test_mmx6_coop_release_host_profile.c
+        ENGINE src/netplay_host_profile.c src/psx_sha256.c)
+    target_include_directories(${MMX6_TARGET} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    set(MMX6_OFFER 0)
+    if(MMX6_CASE STREQUAL "enabled")
+        set(MMX6_OFFER MMX6_RELEASE_HOST_COMPILER)
+    endif()
+    target_compile_definitions(${MMX6_TARGET} PRIVATE MMX6_HOST_LAB_EXPECT_OFFER=0
+        MMX6_RELEASE_HOST_EXPECT_OFFER=${MMX6_OFFER}
+        "MMX6_BUNDLED_BIOS=\"${PSXRECOMP_ROOT}/bios/openbios.bin\""
+        MMX6_ENABLE_LOOPBACK_HOST_LAB=$<STREQUAL:${MMX6_CASE},lab>
+        MMX6_ENABLE_PORTABLE_CPU_HOST_LAB=$<STREQUAL:${MMX6_CASE},lab>
+        $<$<NOT:$<STREQUAL:${MMX6_CASE},debug>>:PSX_NO_DEBUG_TOOLS>
+        $<$<STREQUAL:${MMX6_CASE},wrong-contract>:MMX6_HOST_LAB_TEST_BAD_EXECUTION=1>
+        $<$<STREQUAL:${MMX6_CASE},pgxp>:PSX_PGXP=1>)
+    add_test(NAME ${MMX6_TARGET} COMMAND ${MMX6_TARGET})
+endforeach()
+
+# Other co-op, replay and host-lab fixtures lost their registration in the same move
 # (8923897). They return together with the co-op rework.
 file(GLOB MMX6_COOP_PENDING CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/test_coop_*" "${CMAKE_CURRENT_SOURCE_DIR}/test_mmx6_coop_*")
