@@ -1,3 +1,13 @@
+# v1.3.14
+
+- Online co-op starts again. Version 1.3.13 refused every online match.
+- Online co-op also starts on Linux now.
+
+Memory cards are kept. Save states from older versions do not load. Co-op
+remains experimental; both players need the same build and the same disc image.
+
+---
+
 # v1.3.13
 
 - Mods work with any copy of the game whose program and game data are original.
