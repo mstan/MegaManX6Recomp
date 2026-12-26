@@ -29,7 +29,7 @@ static int lab_sha256(const char *text){
         nonzero|=c!='0';}
     return nonzero!=0;
 }
-static int host_context_common(const PSXModNetplayHostStartup *c){
+static int host_context_common(const PSXModNetplayHostStartup *c,uint32_t bios_wordsum){
     if(!c)return 0;
     unsigned image_nonzero=0;
     if(!c->actual_executable_sha256)return 0;
@@ -42,14 +42,14 @@ static int host_context_common(const PSXModNetplayHostStartup *c){
         c->compiled_backends==PSX_HOST_BACKEND_ENHANCED&&c->available_backends==PSX_HOST_BACKEND_ENHANCED&&
         c->fp_contract==2&&c->interpreted_overlays_sealed==1&&c->builtin_linked_bios==1&&
         c->builtin_bios_image_id&&!strcmp(c->builtin_bios_image_id,MMX6_HOST_LAB_BIOS_ID)&&
-        c->builtin_bios_image_wordsum==MMX6_HOST_LAB_BIOS_WORDSUM&&
+        c->builtin_bios_image_wordsum==bios_wordsum&&
         c->slot_count==2&&players==2&&mask==3&&c->rollback==0&&
         c->loading_enabled==1&&c->renderer==1&&c->retained_texture_banks==1&&c->aspect_index==0&&
         c->declared_build_manifest_schema==1&&lab_sha256(c->declared_build_manifest_sha256);
 }
 static int lab_context_common(const PSXModNetplayHostStartup *c,const char *execution){
     return execution&&!strcmp(execution,MMX6_HOST_LAB_EXECUTION_ID)&&
-        host_context_common(c)&&c->direct_loopback_scope==1;
+        host_context_common(c,MMX6_HOST_LAB_BIOS_WORDSUM)&&c->direct_loopback_scope==1;
 }
 static int lab_context_eligible(const PSXModNetplayHostStartup *c,const char *execution){
     return lab_context_common(c,execution)&&c->cpu.features==MMX6_HOST_LAB_FEATURES;
@@ -104,12 +104,11 @@ int mmx6_coop_release_host_profiles(const PSXModNetplayHostStartup *context,PSXH
     /* A normal catalog is not checkpoint authority. LAB builds retain their
      * old loopback-only identities; neither can offer this release policy.
      * Normal route admission still uses the SDK's actual artifact and full
-     * content/selected-profile agreement before the first guest instruction.
-     * The policy declaration is not evidence of native LAN qualification. */
+     * content/selected-profile agreement before the first guest instruction. */
     if(MMX6_ENABLE_LOOPBACK_HOST_LAB||MMX6_ENABLE_PORTABLE_CPU_HOST_LAB||
-       !MMX6_HOST_LAB_COMPILER||!MMX6_HOST_LAB_VARIANT||!PSX_EXECUTION_ENHANCED||
+       !MMX6_RELEASE_HOST_COMPILER||!MMX6_HOST_LAB_VARIANT||!PSX_EXECUTION_ENHANCED||
        strcmp(PSX_EXECUTION_ID,MMX6_RELEASE_HOST_EXECUTION_ID)||
-       !host_context_common(context)||
+       !host_context_common(context,MMX6_RELEASE_HOST_BIOS_WORDSUM)||
        (context->direct_loopback_scope!=0&&context->direct_loopback_scope!=1)||
        !lab_title_eligible(psx_mod_netplay_profile()))return 0;
     static const PSXHostProfileRule rule={

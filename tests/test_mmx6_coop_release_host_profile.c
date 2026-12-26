@@ -8,13 +8,23 @@
 #ifndef MMX6_RELEASE_HOST_EXPECT_OFFER
 #error Explicit expected release eligibility is required.
 #endif
+/* The image the pinned engine really ships, not a copy of the expected value. */
+static uint32_t bundled_bios_wordsum(void){
+    uint32_t sum=0;uint8_t b[4];FILE *f=fopen(MMX6_BUNDLED_BIOS,"rb");
+    CHECK(f!=NULL);
+    while(fread(b,1,4,f)==4)sum+=b[0]|(uint32_t)b[1]<<8|(uint32_t)b[2]<<16|(uint32_t)b[3]<<24;
+    fclose(f);return sum;
+}
+static PSXModNetplayHostStartup release_valid(void){
+    PSXModNetplayHostStartup c=valid();c.builtin_bios_image_wordsum=bundled_bios_wordsum();return c;
+}
 static void release_refused(PSXModNetplayHostStartup c){
     PSXHostProfileCatalog cat={(const PSXHostProfileRule *)(uintptr_t)1,9};
     CHECK(!mmx6_coop_release_host_profiles(&c,&cat)&&!cat.rules&&!cat.count);
 }
-#define RELEASE_REJECT(field,value) do{PSXModNetplayHostStartup c=valid();c.direct_loopback_scope=0;c.field=(value);release_refused(c);}while(0)
+#define RELEASE_REJECT(field,value) do{PSXModNetplayHostStartup c=release_valid();c.direct_loopback_scope=0;c.field=(value);release_refused(c);}while(0)
 int main(void){
-    PSXModNetplayHostStartup c=valid();c.direct_loopback_scope=0;c.cpu.features=0x3f;
+    PSXModNetplayHostStartup c=release_valid();c.direct_loopback_scope=0;c.cpu.features=0x3f;
     const uint8_t identity[32]=MMX6_RELEASE_HOST_QUALIFICATION_BYTES;
     const uint8_t old_identity[32]=MMX6_PORTABLE_CPU_HOST_LAB_QUALIFICATION_BYTES;
     uint8_t actual[32];
@@ -33,7 +43,7 @@ int main(void){
     if(MMX6_RELEASE_HOST_EXPECT_OFFER){
         CHECK(cat.count==1&&cat.rules);
         CHECK(!strcmp(cat.rules->profile,MMX6_RELEASE_HOST_PROFILE));
-        CHECK(cat.rules->revision==2&&cat.rules->flags==PSX_HOST_PROFILE_PORTABLE);
+        CHECK(cat.rules->revision==MMX6_RELEASE_HOST_REVISION&&cat.rules->flags==PSX_HOST_PROFILE_PORTABLE);
         CHECK(cat.rules->implementation_count==1&&!memcmp(cat.rules->qualification,identity,32));
         CHECK(cat.rules->implementations[0].backend==PSX_HOST_BACKEND_ENHANCED);
         CHECK(cat.rules->implementations[0].architectures==(1u<<PSX_HOST_ARCH_X64));
@@ -72,7 +82,7 @@ int main(void){
     RELEASE_REJECT(available_backends,3);RELEASE_REJECT(fp_contract,1);
     RELEASE_REJECT(interpreted_overlays_sealed,0);RELEASE_REJECT(builtin_linked_bios,0);
     RELEASE_REJECT(builtin_bios_image_id,"SCPH-1001");RELEASE_REJECT(builtin_bios_image_id,NULL);
-    RELEASE_REJECT(builtin_bios_image_wordsum,0xc4daeb89u);RELEASE_REJECT(direct_loopback_scope,2);
+    RELEASE_REJECT(builtin_bios_image_wordsum,MMX6_HOST_LAB_BIOS_WORDSUM);RELEASE_REJECT(direct_loopback_scope,2);
     RELEASE_REJECT(slot_count,1);RELEASE_REJECT(slot_count,3);
     RELEASE_REJECT(player_count,1);RELEASE_REJECT(occupied_mask,1);RELEASE_REJECT(occupied_mask,7);
     RELEASE_REJECT(rollback,1);RELEASE_REJECT(loading_enabled,0);
@@ -82,16 +92,16 @@ int main(void){
     RELEASE_REJECT(declared_build_manifest_schema,0);RELEASE_REJECT(declared_build_manifest_schema,2);
     RELEASE_REJECT(declared_build_manifest_sha256,NULL);RELEASE_REJECT(declared_build_manifest_sha256,"bad");
     RELEASE_REJECT(declared_build_manifest_sha256,"0000000000000000000000000000000000000000000000000000000000000000");
-    c=valid();title.compatibility_id="other";release_refused(c);
-    c=valid();title.rollback_supported=1;release_refused(c);
-    c=valid();title.savestates_supported=1;release_refused(c);
-    c=valid();title.state_digest=NULL;release_refused(c);
-    c=valid();title.skip_bios_intro=0;release_refused(c);
-    c=valid();title.requires_retained_texture_banks=0;release_refused(c);
-    c=valid();title.loading_plugin_id="other";release_refused(c);
+    c=release_valid();title.compatibility_id="other";release_refused(c);
+    c=release_valid();title.rollback_supported=1;release_refused(c);
+    c=release_valid();title.savestates_supported=1;release_refused(c);
+    c=release_valid();title.state_digest=NULL;release_refused(c);
+    c=release_valid();title.skip_bios_intro=0;release_refused(c);
+    c=release_valid();title.requires_retained_texture_banks=0;release_refused(c);
+    c=release_valid();title.loading_plugin_id="other";release_refused(c);
 #if defined(PSX_MOD_NETPLAY_SETTINGS_LOADING_API) && PSX_MOD_NETPLAY_SETTINGS_LOADING_API >= 1
-    c=valid();title.settings_package_id="other";release_refused(c);
-    c=valid();title.settings_feature_id="other";release_refused(c);
+    c=release_valid();title.settings_package_id="other";release_refused(c);
+    c=release_valid();title.settings_feature_id="other";release_refused(c);
 #endif
     puts("normal host policy and separate LAB authority checked; native LAN qualification remains required");
     return 0;
