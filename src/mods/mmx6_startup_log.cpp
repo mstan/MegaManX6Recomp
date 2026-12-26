@@ -62,8 +62,11 @@ struct StartupLog {
         std::filesystem::path application;
         path.clear();
         try {
-            application=root?std::filesystem::u8path(root):mmx6_diagnostic_application_directory();
-            auto directory=application/"saves"/"diagnostics";
+            // Under the launcher, logs stay out of the backed-up saves folder.
+            const auto launcher=root?std::filesystem::path{}:mmx6_diagnostic_launcher_data();
+            application=root?std::filesystem::u8path(root):
+                !launcher.empty()?launcher:mmx6_diagnostic_application_directory();
+            auto directory=launcher.empty()?application/"saves"/"diagnostics":application/"diagnostics";
             std::filesystem::create_directories(directory);
             auto stamp=std::chrono::duration_cast<std::chrono::microseconds>(
                 std::chrono::system_clock::now().time_since_epoch()).count();
